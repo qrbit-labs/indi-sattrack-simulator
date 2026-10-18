@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstring>
+#include <ctime>
 #include <memory>
 
 static std::unique_ptr<SatTrackSim> simulator(new SatTrackSim());
@@ -97,6 +98,7 @@ bool SatTrackSim::initProperties()
     model.rateStepArcsec = 0.25;
 
     SimOptionsSP[SIM_ALLOW_REVERSAL].fill("ALLOW_REVERSAL", "Allow rate reversal while tracking", ISS_OFF);
+    SimOptionsSP[SIM_USE_CLIENT_TIME].fill("USE_CLIENT_TIME", "Use clients' TIME_UTC for RA/Dec", ISS_OFF);
     SimOptionsSP.fill(getDeviceName(), "SIM_OPTIONS", "Options", SIMULATION_TAB, IP_RW, ISR_NOFMANY, 60, IPS_IDLE);
 
     SimPositionNP[POS_ALT].fill("ALT", "Alt (deg)", "%.6f", -90, 90, 0, 45);
@@ -193,7 +195,7 @@ double SatTrackSim::now()
 double SatTrackSim::lst(double t) const
 {
     // get_local_sidereal_time() gives apparent sidereal time (hours) for the computer's clock now
-    return range24(get_local_sidereal_time(longitude) + (t - now()) * SIDEREAL_PER_SOLAR / 3600);
+    return range24(get_local_sidereal_time(longitude) + (t - now() + skyTimeOffset()) * SIDEREAL_PER_SOLAR / 3600);
 }
 
 void SatTrackSim::horizontalToEquatorial(double alt, double az, double t, double &ra, double &dec) const
@@ -265,9 +267,20 @@ bool SatTrackSim::updateLocation(double lat, double lon, double elevation)
 
 bool SatTrackSim::updateTime(ln_date *utc, double utc_offset)
 {
-    // The simulator always uses the computer's clock
-    INDI_UNUSED(utc);
+    // Motion always uses the computer's clock. RA/Dec use the client's time if SIM_OPTIONS.USE_CLIENT_TIME is on,
+    // e.g. for a planetarium running at a simulated time.
     INDI_UNUSED(utc_offset);
+    std::tm tm {};
+    tm.tm_year = utc->years - 1900;
+    tm.tm_mon = utc->months - 1;
+    tm.tm_mday = utc->days;
+    tm.tm_hour = utc->hours;
+    tm.tm_min = utc->minutes;
+    double whole = std::floor(utc->seconds);
+    tm.tm_sec = static_cast<int>(whole);
+    clientTimeOffset = timegm(&tm) + (utc->seconds - whole) - now();
+    LOGF_INFO("Client time is %.1f s from the computer's clock%s.", clientTimeOffset,
+              SimOptionsSP[SIM_USE_CLIENT_TIME].getState() == ISS_ON ? "; using it for RA/Dec" : "");
     return true;
 }
 
@@ -322,6 +335,11 @@ double SatTrackSim::slewRate() const
 bool SatTrackSim::allowReversal() const
 {
     return SimOptionsSP[SIM_ALLOW_REVERSAL].getState() == ISS_ON;
+}
+
+double SatTrackSim::skyTimeOffset() const
+{
+    return SimOptionsSP[SIM_USE_CLIENT_TIME].getState() == ISS_ON ? clientTimeOffset : 0;
 }
 
 void SatTrackSim::startServo(Servo mode)
