@@ -52,15 +52,18 @@ E/W = azimuth), Sync.
 | `EQUATORIAL_EOD_COORD` | Encoder position as RA/Dec of date. |
 | `EQUATORIAL_PE` | True pointing as RA/Dec of date: the encoders plus the simulated misalignment. INDI's CCD simulator draws its stars here. |
 | `SIM_SETTINGS` | `ACCELERATION` (°/s², 0 = rate changes at once), `RATE_DELAY_MS` (time before a rate command takes effect), `RATE_STEP` (″/s), `SKY_OFFSET_ALT`/`SKY_OFFSET_AZ` (misalignment, ″ of altitude and azimuth angle), `SLEW_RATE` (GoTo speed, °/s). |
-| `SIM_OPTIONS` | `ALLOW_REVERSAL`. |
+| `SIM_OPTIONS` | `ALLOW_REVERSAL`; `USE_CLIENT_TIME` (RA/Dec for the time clients send in `TIME_UTC`, see below). |
 | `SIM_POSITION` | Puts the axes at ALT/AZ at once (for setting up tests). |
 | `SIM_TRUTH` | The exact motion, for tests: the start `TIME` (POSIX seconds) of the current motion segment, the axes' position (`ALT`, `AZ`) and rate (`ALT_RATE`, `AZ_RATE`) then, the commanded rates (`ALT_TARGET_RATE`, `AZ_TARGET_RATE`), `ACCELERATION` and the misalignment (`OFFSET_ALT`, `OFFSET_AZ`), all in degrees. Sent whenever the motion changes. |
 
 From a segment, the position at time t is exact: each axis changes from its rate to its commanded rate at the
 acceleration (or at once if it is 0), then moves at the commanded rate. `axis_model.h` has the model.
 
-Times come from the computer's clock (`TIME_UTC` from clients is ignored), and RA/Dec use the location in
-`GEOGRAPHIC_COORD`.
+Times come from the computer's clock, and RA/Dec use the location in `GEOGRAPHIC_COORD`. With
+`SIM_OPTIONS.USE_CLIENT_TIME` on, RA/Dec (`EQUATORIAL_EOD_COORD`, `EQUATORIAL_PE`, GoTo by RA/Dec) are for the time a
+client last sent in `TIME_UTC` instead, running on from there: for a planetarium such as KStars running at a
+simulated time (it sends its time when the mount connects), so that it draws the telescope in the right place. The
+motion and `SIM_TRUTH` always use the computer's clock. `TIME_UTC` has whole seconds, which is 15″ of sky rotation.
 
 ## Files
 

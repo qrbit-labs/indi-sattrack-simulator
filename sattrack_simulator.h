@@ -86,6 +86,9 @@ class SatTrackSim : public INDI::Telescope
         /// Rate of the selected track mode, arcsec/s (for following equatorial targets).
         double trackModeRate() const;
         bool allowReversal() const;
+        /// Seconds added to the computer's clock for sky coordinates: the last TIME_UTC from a client minus the
+        /// computer's clock when it was sent, if SIM_OPTIONS.USE_CLIENT_TIME is on, otherwise 0.
+        double skyTimeOffset() const;
         double slewRate() const;
 
         MountModel model;
@@ -100,6 +103,7 @@ class SatTrackSim : public INDI::Telescope
         int manualAlt {0}, manualAz {0};
 
         double latitude {0}, longitude {0};
+        double clientTimeOffset {0};  // Last TIME_UTC from a client minus the computer's clock, seconds
         double lastTruthSegment {-1};
 
         INDI::Timer servoTimer;
@@ -111,8 +115,8 @@ class SatTrackSim : public INDI::Telescope
         enum { PE_RA, PE_DEC };
         INDI::PropertyNumber SimSettingsNP {6};
         enum { SIM_ACCELERATION, SIM_RATE_DELAY, SIM_RATE_STEP, SIM_OFFSET_ALT, SIM_OFFSET_AZ, SIM_SLEW_RATE };
-        INDI::PropertySwitch SimOptionsSP {1};
-        enum { SIM_ALLOW_REVERSAL };
+        INDI::PropertySwitch SimOptionsSP {2};
+        enum { SIM_ALLOW_REVERSAL, SIM_USE_CLIENT_TIME };
         INDI::PropertyNumber SimPositionNP {2};
         enum { POS_ALT, POS_AZ };
         INDI::PropertyNumber SimTruthNP {10};
