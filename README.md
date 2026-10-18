@@ -6,7 +6,8 @@ rates and ignores negative rates. This driver behaves like the modified Celestro
 use. It is built on INDI's `INDI::Telescope` base class, so it behaves like any INDI mount driver (KStars/Ekos, other
 clients, and the CCD simulator, which draws its star field where this mount points).
 
-Status: used for testing OpenPOGS' INDI support (KAN-24). Publishing (repository, licence) is still to be decided.
+Status: used for testing OpenPOGS' INDI support (KAN-24). Kept in the private repository
+`qrbit-labs/indi-sattrack-simulator`; publishing and the licence are still to be decided.
 
 ## Build
 
