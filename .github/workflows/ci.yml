@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # INDI's PPA builds INDI 2 only for the latest Ubuntu release and plain amd64. GitHub's runner images use the
+    # amd64v3 variant, which would get Ubuntu's own INDI 1.9, so build in a plain Ubuntu container.
+    container: ubuntu:26.04
+    timeout-minutes: 15
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install INDI 2 (PPA) and CMake
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends software-properties-common gpg-agent ca-certificates
+          add-apt-repository -y ppa:mutlaqja/ppa
+          apt-get install -y --no-install-recommends libindi-dev libnova-dev cmake g++ make
+      - name: Check that INDI 2 is installed
+        run: |
+          dpkg-query -W libindi-dev
+          dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libindi-dev)" ge 2
+      - run: cmake -B build
+      - run: cmake --build build -j
+      - run: ctest --test-dir build --output-on-failure

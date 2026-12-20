@@ -2,16 +2,23 @@
 
 An INDI driver that simulates an alt-az mount steered the way satellite tracking needs: continuous, signed rates on
 both axes. INDI's own telescope simulator can't do this: in alt-az mode it moves only the azimuth axis with custom
-rates and ignores negative rates. This driver behaves like the modified Celestron driver that OpenPOGS (KAN-19) will
-use. It is built on INDI's `INDI::Telescope` base class, so it behaves like any INDI mount driver (KStars/Ekos, other
-clients, and the CCD simulator, which draws its star field where this mount points).
+rates and ignores negative rates. This driver behaves like the Celestron driver with custom axis rates
+([karampitsos/indi#1](https://github.com/karampitsos/indi/pull/1)) that
+[OpenPOGS](https://github.com/qrbit-labs/openpogs) uses to track satellites. It is built on INDI's `INDI::Telescope`
+base class, so it behaves like any INDI mount driver (KStars/Ekos, other clients, and the CCD simulator, which draws
+its star field where this mount points).
 
-Status: used for testing OpenPOGS' INDI support (KAN-24). Kept in the private repository
-`qrbit-labs/indi-sattrack-simulator`; publishing and the licence are still to be decided.
+OpenPOGS uses it to test its INDI support and to run whole simulated passes through `indiserver`.
 
 ## Build
 
-Needs INDI's development files and CMake (Ubuntu: `sudo apt install libindi-dev libnova-dev cmake`).
+Needs INDI 2's development files and CMake; tested with INDI 2.2.6. On Ubuntu, Ubuntu's own `libindi-dev` is INDI
+1.9, too old: install INDI from its PPA instead (built for the latest Ubuntu release):
+
+    sudo add-apt-repository ppa:mutlaqja/ppa
+    sudo apt install libindi-dev libnova-dev cmake
+
+Then:
 
     cmake -B build
     cmake --build build
@@ -77,3 +84,11 @@ motion and `SIM_TRUTH` always use the computer's clock. `TIME_UTC` has whole sec
 OpenPOGS tests the driver from Python (`tests/test_indi.py`, `TestSatTrackSimulator`, with `INDI_SATTRACK_SIM` set
 to the built driver) and runs a closed-loop satellite pass through it
 (`tests/regression/closed_loop_sim.py --mount indi-server`).
+
+## License
+
+Copyright 2026 QRBIT. Author: Nikolaos Karampitsos (QRBIT).
+
+The SatTrack Mount Simulator is free software: you can redistribute it and/or modify it under the terms of the
+[GNU Lesser General Public License](LICENSE) as published by the Free Software Foundation, either version 2.1 of the
+License, or (at your option) any later version, like INDI's library.

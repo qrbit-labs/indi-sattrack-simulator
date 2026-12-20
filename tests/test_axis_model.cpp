@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
 // Tests of the mount motion model (no INDI needed). Run with ctest.
 
 #include "../axis_model.h"

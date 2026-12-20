@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
 #include "sattrack_simulator.h"
 
 #include <indicom.h>

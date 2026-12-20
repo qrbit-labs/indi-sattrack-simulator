@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
 /*
     SatTrack Mount Simulator: an INDI alt-az mount for testing satellite tracking software.
 
