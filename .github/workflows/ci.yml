@@ -15,15 +15,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # INDI's PPA builds INDI 2 only for the newest Ubuntu release on plain amd64. The runner images use the amd64v3
-    # package variant, which the PPA doesn't build, so they would install Ubuntu's INDI 1.9: build in a container.
+    # INDI's PPA builds INDI 2 only for the latest Ubuntu release and plain amd64. GitHub's runner images use the
+    # amd64v3 variant, which would get Ubuntu's own INDI 1.9, so build in a plain Ubuntu container.
     container: ubuntu:26.04
     timeout-minutes: 15
     env:
       DEBIAN_FRONTEND: noninteractive
     steps:
       - uses: actions/checkout@v5
-      - name: Install INDI 2 from its PPA, and CMake
+      - name: Install INDI 2 (PPA) and CMake
         run: |
           apt-get update
           apt-get install -y --no-install-recommends software-properties-common gpg-agent ca-certificates
