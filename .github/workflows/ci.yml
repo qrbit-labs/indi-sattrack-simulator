@@ -14,7 +14,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # The INDI PPA has no packages for the amd64v3 variant of newer runner images, which then get Ubuntu's INDI 1.9
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -23,6 +24,10 @@ jobs:
           sudo add-apt-repository -y ppa:mutlaqja/ppa
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libindi-dev libnova-dev cmake g++
+      - name: Check that INDI 2 is installed
+        run: |
+          dpkg-query -W libindi-dev
+          dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libindi-dev)" ge 2
       - run: cmake -B build
       - run: cmake --build build -j
       - run: ctest --test-dir build --output-on-failure

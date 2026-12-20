@@ -12,7 +12,13 @@ OpenPOGS uses it to test its INDI support and to run whole simulated passes thro
 
 ## Build
 
-Needs INDI's development files and CMake (Ubuntu: `sudo apt install libindi-dev libnova-dev cmake`).
+Needs INDI 2's development files and CMake; tested with INDI 2.2.6. On Ubuntu, Ubuntu's own `libindi-dev` is INDI
+1.9, too old: install from INDI's PPA instead:
+
+    sudo add-apt-repository ppa:mutlaqja/ppa
+    sudo apt install libindi-dev libnova-dev cmake
+
+Then:
 
     cmake -B build
     cmake --build build
