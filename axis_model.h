@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
 /*
     Motion model of a two-axis (altitude/azimuth) mount driven by rate commands.
 
