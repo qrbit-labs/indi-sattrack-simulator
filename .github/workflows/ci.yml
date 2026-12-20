@@ -14,16 +14,21 @@ concurrency:
 
 jobs:
   build:
-    # The INDI PPA has no packages for the amd64v3 variant of newer runner images, which then get Ubuntu's INDI 1.9
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    # INDI's PPA builds INDI 2 only for the newest Ubuntu release on plain amd64. The runner images use the amd64v3
+    # package variant, which the PPA doesn't build, so they would install Ubuntu's INDI 1.9: build in a container.
+    container: ubuntu:26.04
     timeout-minutes: 15
+    env:
+      DEBIAN_FRONTEND: noninteractive
     steps:
       - uses: actions/checkout@v5
-      - name: Install INDI (stable PPA) and CMake
+      - name: Install INDI 2 from its PPA, and CMake
         run: |
-          sudo add-apt-repository -y ppa:mutlaqja/ppa
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libindi-dev libnova-dev cmake g++
+          apt-get update
+          apt-get install -y --no-install-recommends software-properties-common gpg-agent ca-certificates
+          add-apt-repository -y ppa:mutlaqja/ppa
+          apt-get install -y --no-install-recommends libindi-dev libnova-dev cmake g++ make
       - name: Check that INDI 2 is installed
         run: |
           dpkg-query -W libindi-dev
