@@ -3,7 +3,7 @@
 An INDI driver that simulates an alt-az mount steered the way satellite tracking needs: continuous, signed rates on
 both axes. INDI's own telescope simulator can't do this: in alt-az mode it moves only the azimuth axis with custom
 rates and ignores negative rates. This driver behaves like the Celestron driver with custom axis rates
-([karampitsos/indi#1](https://github.com/karampitsos/indi/pull/1)) that
+([indilib/indi#2591](https://github.com/indilib/indi/pull/2591)) that
 [OpenPOGS](https://github.com/qrbit-labs/openpogs) uses to track satellites. It is built on INDI's `INDI::Telescope`
 base class, so it behaves like any INDI mount driver (KStars/Ekos, other clients, and the CCD simulator, which draws
 its star field where this mount points).
