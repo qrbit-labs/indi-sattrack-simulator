@@ -46,6 +46,7 @@ class SatTrackSim : public INDI::Telescope
 
         bool SetTrackMode(uint8_t mode) override;
         bool SetTrackRate(double raRate, double deRate) override;
+        void busy(double ms);
         bool SetTrackEnabled(bool enabled) override;
 
         bool updateLocation(double latitude, double longitude, double elevation) override;
@@ -114,8 +115,10 @@ class SatTrackSim : public INDI::Telescope
         enum { HOR_ALT, HOR_AZ };
         INDI::PropertyNumber TruePointingNP {2};
         enum { PE_RA, PE_DEC };
-        INDI::PropertyNumber SimSettingsNP {6};
-        enum { SIM_ACCELERATION, SIM_RATE_DELAY, SIM_RATE_STEP, SIM_OFFSET_ALT, SIM_OFFSET_AZ, SIM_SLEW_RATE };
+        INDI::PropertyNumber SimSettingsNP {8};
+        enum { SIM_ACCELERATION, SIM_RATE_DELAY, SIM_RATE_STEP, SIM_OFFSET_ALT, SIM_OFFSET_AZ, SIM_SLEW_RATE, SIM_COMMAND_TIME,
+               SIM_READ_TIME
+             };
         INDI::PropertySwitch SimOptionsSP {2};
         enum { SIM_ALLOW_REVERSAL, SIM_USE_CLIENT_TIME };
         INDI::PropertyNumber SimPositionNP {2};
