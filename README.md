@@ -58,7 +58,7 @@ E/W = azimuth), Sync.
 | `HORIZONTAL_COORD` | Encoder position (ALT, AZ degrees, azimuth from north through east), sent every `POLLING_PERIOD` (default 1 s, like real drivers). Writable: GoTo alt/az. |
 | `EQUATORIAL_EOD_COORD` | Encoder position as RA/Dec of date. |
 | `EQUATORIAL_PE` | True pointing as RA/Dec of date: the encoders plus the simulated misalignment. INDI's CCD simulator draws its stars here. |
-| `SIM_SETTINGS` | `ACCELERATION` (°/s², 0 = rate changes at once), `RATE_DELAY_MS` (time before a rate command takes effect), `RATE_STEP` (″/s), `SKY_OFFSET_ALT`/`SKY_OFFSET_AZ` (misalignment, ″ of altitude and azimuth angle), `SLEW_RATE` (GoTo speed, °/s). |
+| `SIM_SETTINGS` | `ACCELERATION` (°/s², 0 = rate changes at once), `RATE_DELAY_MS` (time before a rate command takes effect), `RATE_STEP` (″/s), `SKY_OFFSET_ALT`/`SKY_OFFSET_AZ` (misalignment, ″ of altitude and azimuth angle), `SLEW_RATE` (GoTo speed, °/s), `COMMAND_TIME_MS` and `READ_TIME_MS` (time the driver is busy for each rate command and position read, as on a serial line: 70 and 130 emulate a Celestron). |
 | `SIM_OPTIONS` | `ALLOW_REVERSAL`; `USE_CLIENT_TIME` (RA/Dec for the time clients send in `TIME_UTC`, see below). |
 | `SIM_POSITION` | Puts the axes at ALT/AZ at once (for setting up tests). |
 | `SIM_TRUTH` | The exact motion, for tests: the start `TIME` (POSIX seconds) of the current motion segment, the axes' position (`ALT`, `AZ`) and rate (`ALT_RATE`, `AZ_RATE`) then, the commanded rates (`ALT_TARGET_RATE`, `AZ_TARGET_RATE`), `ACCELERATION` and the misalignment (`OFFSET_ALT`, `OFFSET_AZ`), all in degrees. Sent whenever the motion changes. |

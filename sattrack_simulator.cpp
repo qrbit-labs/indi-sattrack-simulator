@@ -9,6 +9,7 @@
 #include <cstring>
 #include <ctime>
 #include <memory>
+#include <thread>
 
 static std::unique_ptr<SatTrackSim> simulator(new SatTrackSim());
 
@@ -95,6 +96,10 @@ bool SatTrackSim::initProperties()
     SimSettingsNP[SIM_OFFSET_ALT].fill("SKY_OFFSET_ALT", "Pointing offset alt (arcsec)", "%.2f", -36000, 36000, 0, 0);
     SimSettingsNP[SIM_OFFSET_AZ].fill("SKY_OFFSET_AZ", "Pointing offset az (arcsec)", "%.2f", -36000, 36000, 0, 0);
     SimSettingsNP[SIM_SLEW_RATE].fill("SLEW_RATE", "GoTo rate (deg/s)", "%.3f", 0.01, 16384.0 / 3600, 0, 4);
+    // A mount on a serial line keeps its driver busy for each command: a Celestron about 70 ms for both axis rates
+    // and 130 ms for a position read
+    SimSettingsNP[SIM_COMMAND_TIME].fill("COMMAND_TIME_MS", "Driver busy per rate command (ms)", "%.1f", 0, 2000, 0, 0);
+    SimSettingsNP[SIM_READ_TIME].fill("READ_TIME_MS", "Driver busy per position read (ms)", "%.1f", 0, 2000, 0, 0);
     SimSettingsNP.fill(getDeviceName(), "SIM_SETTINGS", "Mount", SIMULATION_TAB, IP_RW, 60, IPS_IDLE);
     model.rateStepArcsec = 0.25;
 
@@ -431,6 +436,7 @@ void SatTrackSim::followCurrentPosition()
 
 bool SatTrackSim::ReadScopeStatus()
 {
+    busy(SimSettingsNP[SIM_READ_TIME].getValue());
     double t = now();
     model.update(t);
     publishTruth();
@@ -591,9 +597,17 @@ bool SatTrackSim::SetTrackMode(uint8_t mode)
 bool SatTrackSim::SetTrackRate(double raRate, double deRate)
 {
     // Axis rates: RA = azimuth axis, DE = altitude axis, arcsec/s
+    busy(SimSettingsNP[SIM_COMMAND_TIME].getValue());
     stopServo();
     commandRates(deRate / 3600, raRate / 3600);
     return true;
+}
+
+// Keep the driver busy, as a command on a serial line does: requests wait in the queue meanwhile
+void SatTrackSim::busy(double ms)
+{
+    if (ms > 0)
+        std::this_thread::sleep_for(std::chrono::microseconds(static_cast<long>(ms * 1000)));
 }
 
 bool SatTrackSim::SetTrackEnabled(bool enabled)
